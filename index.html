@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>🇬🇧 伦敦+周边 漫画风深度游路书</title>
+    <style>
+        :root {
+            --red: #ff2442; /* 小红书红 */
+            --yellow: #ffde59; /* 漫画黄 */
+            --blue: #4cb4e7; /* 冰岛蓝 */
+            --black: #1a1a1a;
+            --bg: #f8f8f8;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', Helvetica, 'Comic Sans MS', sans-serif;
+            background-color: #e0e0e0; /* PC端背景色 */
+            margin: 0;
+            padding: 0;
+            color: var(--black);
+            /* 适配iPhone底部小黑条 */
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        /* 核心容器：手机端全屏，PC端居中显示为手机尺寸 */
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            background-color: var(--bg);
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 漫画风网点背景 */
+        .manga-bg {
+            background-image: radial-gradient(var(--yellow) 15%, transparent 16%),
+                              radial-gradient(var(--yellow) 15%, transparent 16%);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+            padding: calc(40px + env(safe-area-inset-top)) 20px 30px; /* 适配iPhone刘海/灵动岛 */
+            border-bottom: 4px solid var(--black);
+            text-align: center;
+        }
+
+        .manga-title {
+            background: white;
+            border: 4px solid var(--black);
+            box-shadow: 6px 6px 0 var(--red);
+            padding: 15px;
+            display: inline-block;
+            transform: rotate(-2deg);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            max-width: 90%;
+        }
+
+        .manga-title h1 {
+            margin: 0;
+            font-size: clamp(20px, 6vw, 26px); /* 响应式字体 */
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .manga-title p {
+            margin: 5px 0 0 0;
+            font-size: clamp(12px, 4vw, 15px);
+            font-weight: bold;
+            color: var(--red);
+        }
+
+        /* 导航标签 */
+        .tabs {
+            display: flex;
+            background: white;
+            border-bottom: 3px solid var(--black);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px 0;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            border-right: 2px solid var(--black);
+            transition: all 0.2s;
+            background: white;
+        }
+        .tab:last-child { border-right: none; }
+        .tab.active { background: var(--black); color: white; }
+
+        /* 内容区 */
+        .content-section {
+            display: none;
+            padding: 20px 15px;
+            animation: fadeIn 0.3s ease-in-out;
+            flex-grow: 1;
+        }
+        .content-section.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 漫画风卡片 */
+        .manga-card {
+            background: white;
+            border: 3px solid var(--black);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 4px 4px 0 var(--black);
+            position: relative;
+            transition: transform 0.2s;
+        }
+        .manga-card:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--black); }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 800;
+            margin: 0 0 12px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            line-height: 1.2;
+        }
+
+        .card-title::before {
+            content: '';
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background: var(--red);
+            border: 2px solid var(--black);
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* 小红书标签 */
+        .xhs-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+        .xhs-tag {
+            background: var(--red);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            border: 2px solid var(--black);
+        }
+        .tag-blue { background: var(--blue); }
+        .tag-yellow { background: var(--yellow); color: var(--black); }
+        .tag-green { background: #00c250; color: white; }
+
+        /* 航班信息排版 (复用于路线展示) */
+        .flight-route {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 10px 0;
+            padding: 12px 10px;
+            background: #f9f9f9;
+            border: 2px dashed var(--black);
+            border-radius: 8px;
+        }
+        .flight-time { font-size: clamp(16px, 5vw, 18px); font-weight: 900; }
+        .flight-city { font-size: 12px; color: #666; font-weight: bold; margin-top: 4px;}
+        .flight-arrow { flex: 1; text-align: center; position: relative; margin: 0 10px; }
+        .flight-arrow::after {
+            content: '📌';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 16px;
+        }
+        .flight-arrow line {
+            width: 100%; height: 2px; background: var(--black); margin: 0 auto; display: block;
+        }
+
+        /* 警告/高亮提示框 */
+        .warning-box {
+            background: var(--yellow);
+            border: 2px solid var(--black);
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 13px;
+            margin-top: 12px;
+            display: flex;
+            align-items: start;
+            gap: 8px;
+            line-height: 1.5;
+        }
+        .warning-box.blue { background: #e0f7fa; }
+
+        /* 交互式行程列表 */
+        .accordion-item {
+            border: 3px solid var(--black);
+            margin-bottom: 15px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: white;
+        }
+        .accordion-header {
+            background: var(--yellow);
+            padding: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 15px;
+        }
+        .accordion-header:hover { background: #ffea8a; }
+        .accordion-content {
+            padding: 0 15px;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.35s ease-out, padding 0.3s ease;
+            background: white;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .accordion-item.active .accordion-content {
+            padding: 15px;
+            max-height: 800px;
+            border-top: 3px solid var(--black);
+        }
+        .day-badge {
+            background: var(--black); color: white; padding: 3px 8px; border-radius: 4px; font-size: 12px; margin-right: 8px; display: inline-block;
+        }
+
+        /* 对话气泡 */
+        .speech-bubble {
+            position: relative;
+            background: white;
+            border: 3px solid var(--black);
+            border-radius: 15px;
+            padding: 15px;
+            margin: 20px 0;
+            box-shadow: 3px 3px 0 var(--black);
+            font-weight: bold;
+            line-height: 1.5;
+        }
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 20px;
+            border-width: 10px 10px 0;
+            border-style: solid;
+            border-color: var(--black) transparent transparent transparent;
+            display: block;
+            width: 0;
+        }
+
+        .highlight { background: linear-gradient(180deg, transparent 60%, var(--yellow) 0); padding: 0 4px; }
+        
+        .budget-list {
+            list-style: none; padding: 0; margin: 0;
+        }
+        .budget-list li {
+            font-size: 14px; margin-bottom: 12px; padding-left: 24px; position: relative; line-height: 1.5;
+        }
+        .budget-list li::before {
+            content: '🏨'; position: absolute; left: 0; top: -2px;
+        }
+        
+        /* 响应式媒体查询：针对极小屏幕 */
+        @media (max-width: 350px) {
+            .flight-time { font-size: 16px; }
+            .flight-route { flex-direction: column; gap: 10px; }
+            .flight-arrow { transform: rotate(90deg); margin: 15px 0; }
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="manga-bg">
+        <div class="manga-title">
+            <h1>🇬🇧 伦敦+周边</h1>
+            <p>5天绝美深度游路书 🚌</p>
+        </div>
+        <div style="font-weight: bold; margin-top: 10px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;">
+            <span class="highlight">#伦敦深度游</span> <span class="highlight">#考文特花园+白崖+剑桥</span> <span class="highlight">#保姆级攻略</span>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('accommodation')">🏨 住宿</div>
+        <div class="tab" onclick="switchTab('overview')">📝 概览</div>
+        <div class="tab" onclick="switchTab('tickets')">🎫 票务</div>
+        <div class="tab" onclick="switchTab('itinerary')">🗺️ 行程</div>
+    </div>
+
+    <div id="accommodation" class="content-section active">
+        <div class="speech-bubble">
+            家人们！根据最新的伦敦路书和动线，我把住宿建议盘出来了！住这几个地方，绝对省时省力不绕路！👇
+        </div>
+
+        <div class="manga-card" style="border-color: var(--red); box-shadow: 4px 4px 0 var(--red);">
+            <h3 class="card-title" style="color: var(--red);">🎯 首推区域 (核心商圈)</h3>
+            <ul class="budget-list">
+                <li>
+                    <b>Covent Garden (考文特花园) / Holborn (霍尔本)</b><br>
+                    <span style="font-size:12px; color:#666;">交通极度枢纽！考文特花园站(Piccadilly线)、霍尔本站(Central/Piccadilly线)去哪都方便，步行到Soho和中国城也近。</span>
+                </li>
+                <li>
+                    <b>深夜便利：</b><br>
+                    <span style="font-size:12px; color:#666;">从Soho酒吧微醺后步行回酒店只需10-15分钟，彻底告别深夜挤地铁。</span>
+                </li>
+                <li>
+                    <b>行程完美串联：</b><br>
+                    <span style="font-size:12px; color:#666;">Day1的南岸、Day2的大英博物馆、Day4的Dishoom晚宴，全在这片区域的步行或短途地铁范围内！</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="manga-card">
+            <h3 class="card-title">🏨 备选区域 (性价比&枢纽)</h3>
+            <ul class="budget-list">
+                <li><b>King's Cross (国王十字)：</b><br>
+                    <span style="font-size:12px; color:#666;">不仅地铁线路多，去剑桥等地的火车也都从这里出发！</span>
+                </li>
+                <li><b>高性价比区：</b><br>
+                    <span style="font-size:12px; color:#666;">如果不介意稍微多坐几站地铁，可以考虑 Earl's Court (伯爵府)、West Kensington (西肯辛顿)、Barons Court (男爵宫)、Borough (博罗地铁站) 附近。</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="overview" class="content-section">
+        <div class="manga-card">
+            <h3 class="card-title">🌟 核心行程概览</h3>
+            <div class="xhs-tags">
+                <span class="xhs-tag">免走回头路</span>
+                <span class="xhs-tag tag-yellow">每日一主题</span>
+            </div>
+
+            <div class="flight-route">
+                <div>
+                    <div class="flight-time">Day 1</div>
+                    <div class="flight-city">9/26 周六</div>
+                </div>
+                <div class="flight-arrow"><line></line></div>
+                <div style="text-align: left; flex: 2; padding-left: 10px;">
+                    <div style="font-weight: 900; font-size: 15px;">皇家经典·南岸追光</div>
+                    <div class="flight-city">看尽色彩与天际线，伦敦眼日落黄金时刻</div>
+                </div>
+            </div>
+
+            <div class="flight-route">
+                <div>
+                    <div class="flight-time">Day 2</div>
+                    <div class="flight-city">9/27 周日</div>
+                </div>
+                <div class="flight-arrow"><line></line></div>
+                <div style="text-align: left; flex: 2; padding-left: 10px;">
+                    <div style="font-weight: 900; font-size: 15px;">文艺复古·上帝视角</div>
+                    <div class="flight-city">大英文明打卡，高空俯瞰与西区音乐剧狂欢</div>
+                </div>
+            </div>
+
+            <div class="flight-route">
+                <div>
+                    <div class="flight-time">Day 3</div>
+                    <div class="flight-city">9/28 周一</div>
+                </div>
+                <div class="flight-arrow"><line></line></div>
+                <div style="text-align: left; flex: 2; padding-left: 10px;">
+                    <div style="font-weight: 900; font-size: 15px;">活力海滨·轻松白崖</div>
+                    <div class="flight-city">强度最低的休整日！布莱顿寻宝+七姐妹白崖</div>
+                </div>
+            </div>
+
+            <div class="flight-route">
+                <div>
+                    <div class="flight-time">Day 4</div>
+                    <div class="flight-city">9/29 周二</div>
+                </div>
+                <div class="flight-arrow"><line></line></div>
+                <div style="text-align: left; flex: 2; padding-left: 10px;">
+                    <div style="font-weight: 900; font-size: 15px;">剑桥学府·盛宴压轴</div>
+                    <div class="flight-city">世界级学府闭环步行，Dishoom晚宴收尾</div>
+                </div>
+            </div>
+
+            <div class="flight-route">
+                <div>
+                    <div class="flight-time">Day 5</div>
+                    <div class="flight-city">9/30 周三</div>
+                </div>
+                <div class="flight-arrow"><line></line></div>
+                <div style="text-align: left; flex: 2; padding-left: 10px;">
+                    <div style="font-weight: 900; font-size: 15px;">斑斓秘境·从容离境</div>
+                    <div class="flight-city">考文特花园最后的“色彩与咖啡”，奔赴机场</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tickets" class="content-section">
+        <div class="speech-bubble">
+            ⚠️ 很多热门或免费景点必须提前或卡点抢！千万别错过预约时间，分梯队攻略拿好！
+        </div>
+
+        <div class="manga-card" style="border-color: var(--red);">
+            <h3 class="card-title" style="color: var(--red);">🚨 第一梯队：能早买就早买</h3>
+            <ul style="font-size: 14px; padding-left: 20px; line-height: 1.6;">
+                <li><b>白金汉宫国事厅：</b>一年只开10周，9月28日后将关闭！目标场次 9/26 上午09:30或10:00入场。</li>
+                <li><b>西区音乐剧：</b>周日晚上的好座位非常抢手 (Stalls 或 Royal Circle前排)，认准官网选座无隐藏费！推荐《歌剧魅影》/《魔法坏女巫》。</li>
+            </ul>
+        </div>
+
+        <div class="manga-card" style="border-color: var(--blue);">
+            <h3 class="card-title" style="color: var(--blue);">🗓️ 第二梯队：提前2-3个月锁定</h3>
+            <ul style="font-size: 14px; padding-left: 20px; line-height: 1.6;">
+                <li><b>剑桥国王学院礼拜堂：</b>7-8月开抢！不提前买现场排队可能超30分钟以上。</li>
+                <li><b>伦敦眼：</b>8月预约，目标锁定 9/26 18:15-18:30 (配合18:50日落)，买Standard Ticket标准票即可。</li>
+                <li><b>免费博物馆快速通道：</b>国家美术馆、大英博物馆建议提前1-2个月预约免费“Timed Entry Ticket”通道，立省周末排队体力！</li>
+            </ul>
+        </div>
+
+        <div class="manga-card" style="border-color: #00c250;">
+            <h3 class="card-title" style="color: #00c250;">⏰ 第三梯队：设闹钟准点抢 (全免费)</h3>
+            <ul style="font-size: 14px; padding-left: 20px; line-height: 1.6;">
+                <li><b>巴比肯温室：</b>提前当周或上周周五下午17:00(北京时间)放票，周日场极难抢！</li>
+                <li><b>Horizon 22 (最高免费观景台)：</b>提前14天，周一下午17:00放票。目标场次 9/27 17:30。</li>
+                <li><b>Sky Garden (备选)：</b>提前3周，周一下午17:00放票。</li>
+            </ul>
+            
+            <div class="warning-box blue">
+                💡 <b>剑桥撑船避坑Tip：</b> 康河撑船不需要提前在网上订！直接去剑桥码头 (Quayside 或 Silver Street) 找学生兼职现场砍价，通常能谈到 £15-£20/人！
+            </div>
+        </div>
+    </div>
+
+    <div id="itinerary" class="content-section">
+        <div class="xhs-tags" style="justify-content: center; margin-bottom: 20px;">
+            <span class="xhs-tag tag-yellow">按照最新路书高度优化排期</span>
+        </div>
+
+        <h4 style="margin:0 0 10px 5px; font-size: 16px;">🇬🇧 伦敦+周边 5日绝美特种兵</h4>
+        
+        <div class="accordion-item">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div><span class="day-badge">Day 1</span> 9.26 皇家经典·南岸追光</div>
+                <span>▼</span>
+            </div>
+            <div class="accordion-content">
+                <p><b>由西向东，沿泰晤士河南岸行进，动线完全顺畅！</b><br><br>
+                <b>09:30-10:45：</b> 穿过圣詹姆斯公园拍天鹅，抵达白金汉宫外观隔铁栅栏打卡。<br>
+                <b>11:00-12:30：</b> 国家美术馆 (核心必看15、41、9号三大镇馆之宝)。<br>
+                <b>13:00-15:00：</b> 途经大本钟，抵达Borough Market (博罗市场) 分头觅食：生蚝、慢烤猪肉三明治。<br>
+                <b>15:00-17:00：</b> 南岸漫步精华段，泰特现代美术馆 ➜ 莎士比亚环球剧院。<br>
+                <b>18:00-18:45：</b> 伦敦眼黄金落日场 (转一圈约30分钟，伦敦由金转蓝)。<br>
+                <b>19:00+：</b> 南岸晚餐/酒吧微醺 (推荐：The Understudy 随到随喝 / Bar Elba 露天粉色屋顶)。</p>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div><span class="day-badge">Day 2</span> 9.27 文艺复古・上帝视角</div>
+                <span>▼</span>
+            </div>
+            <div class="accordion-content">
+                <p><b>09:30-11:30 (打卡三选一)：</b><br>
+                ① 诺丁山：高饱和彩色联排别墅 + 蓝色书店<br>
+                ② 巴比肯中心：粗野主义建筑 + 免费温室热带丛林<br>
+                ③ 酋长球场：阿森纳朝圣 (90分钟Stadium Tour)<br><br>
+                <b>12:00-16:00：</b> The Museum Tavern吃英式牛肉派 ➜ 大英博物馆 (核心：埃及馆、希腊馆、中国馆，最后穹顶合影)。<br>
+                <b>16:30-18:30：</b> 前往金融城，Horizon 22 高空日落 (58层360度俯瞰大教堂与碎片大厦)。<br>
+                <b>18:30+：</b> 西区 Bancone 强推丝带面晚餐 ➜ 音乐剧视听盛宴 (《歌剧魅影》) 或 Soho区酒吧狂欢。</p>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div><span class="day-badge">Day 3</span> 9.28 活力海滨・轻松白崖</div>
+                <span>▼</span>
+            </div>
+            <div class="accordion-content">
+                <p><b>轻松步道，只走精华观景点，彻底告别特种兵的一天！</b><br><br>
+                <b>08:30-10:30：</b> 维多利亚车站搭乘 Southern 火车前往布莱顿 (⚠️一定要买 Off-Peak Single 车票，时间极其自由)。<br>
+                <b>10:30-14:00：</b> 布莱顿海滨木栈道拍孤独海景大片 ➜ The Lanes 巷区古着黑胶寻宝 ➜ The Regency 巨无霸海鲜拼盘午餐。<br>
+                <b>14:00-17:00：</b> 打车直奔白崖区 Belle tout ➜ 向西步行至 Birling Gap 绝佳机位 ➜ 下大铁梯近距离触摸白垩纪海岸。<br>
+                <b>17:00-19:30：</b> 崖顶咖啡厅热茶休整，打车回Eastbourne站乘火车返回伦敦。<br>
+                <b>晚间备选：</b> 考文特花园 BrewDog 轻松喝精酿。</p>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div><span class="day-badge">Day 4</span> 9.29 剑桥学府・盛宴压轴</div>
+                <span>▼</span>
+            </div>
+            <div class="accordion-content">
+                <p><b>08:50-10:30：</b> 国王十字车站集合，打卡哈利波特9¾站台 ➜ 搭火车直奔剑桥。<br>
+                <b>11:15-13:00：</b> 国王学院礼拜堂 (寻徐志摩《再别康桥》诗碑) ➜ 三一学院 (看牛顿苹果树后代、雷恩图书馆)。<br>
+                <b>13:00-14:30：</b> The Eagle 老鹰酒吧享用英式牛肉派+苹果酒，饭后去 Jack's Gelato 买手工开心果冰淇淋！<br>
+                <b>15:00-17:00：</b> 圣约翰学院 ➜ 叹息桥步游 ➜ Quayside码头康河撑船 (7个人包一条大船，浪漫省腿)。<br>
+                <b>19:15-21:00：</b> 乘火车返回伦敦 ➜ 考文特花园 Dishoom (提前订位) 尽享复古印度风情大圆桌晚宴收尾！</p>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div><span class="day-badge">Day 5</span> 9.30 斑斓秘境·从容离境</div>
+                <span>▼</span>
+            </div>
+            <div class="accordion-content">
+                <p><b>09:30-10:00：</b> 钻进尼尔庭院(Neal's Yard) —— 伦敦色彩最丰富、最戏剧化的小巷，清晨极其出片。<br>
+                <b>10:00-11:00：</b> 考文特花园广场 (Apple Market 独立手作摊位、Whittard茶叶店、帕丁顿熊专卖) 最后的查漏补缺和手信搜罗！<br>
+                <b>11:00-12:00：</b> 酒店退房，打2辆大车前往维多利亚火车站大厅。<br>
+                <b>12:00-12:40：</b> 搭乘 Gatwick Express 或 Southern 火车直奔机场南航站楼 ➜ 换乘免费小火车抵达北航站楼 (Terminal N)，留足充裕时间办理托运起飞！</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // Tab切换逻辑
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.content-section').forEach(el => el.classList.remove('active'));
+        
+        event.currentTarget.classList.add('active');
+        document.getElementById(tabId).classList.add('active');
+    }
+
+    // 手风琴折叠逻辑
+    function toggleAccordion(element) {
+        const item = element.parentElement;
+        item.classList.toggle('active');
+    }
+</script>
+
+</body>
+</html>
